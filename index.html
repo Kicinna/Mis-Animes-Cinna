@@ -108,6 +108,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
     <label>Calificación (0 a 10)</label><input id="f-r" type="number" min="0" max="10" step="0.5" inputmode="decimal">
     <label>Etiqueta</label><select id="f-g"><option value="">Normal</option><option value="leyenda">Leyenda 🐉</option><option value="obra">Obra de Arte ✨</option><option value="good">Good 💜</option><option value="propuesta">Buena propuesta 💡</option><option value="entretenido">Entretenido 🍿</option><option value="culposo">Placer culposo 🤡</option><option value="regular">Regular 😐</option><option value="basura">Basura 🗑️</option></select>
     <label>Rasgos (puedes marcar varios)</label><div id="rs-w" class="tabs" style="margin:0 0 4px"></div>
+    <label>Géneros (puedes marcar varios)</label><div id="gn-w" class="tabs" style="margin:0 0 6px"></div>
+    <div style="display:flex;gap:8px"><input id="gn-x" placeholder="Otro género..." style="flex:1;min-width:0"><button type="button" class="btn" id="gn-add" style="flex:0 0 auto;padding:10px 16px">Añadir</button></div>
     <div class="row"><div><label>Veces revisto</label><input id="f-v" type="number" min="0" inputmode="numeric"></div><div><label>Minutos por episodio</label><input id="f-m" type="number" min="1" inputmode="numeric"></div></div>
     <label>Inicio (opcional)</label><div class="row"><input id="f-ini-d" type="date" style="flex:1;min-width:0"><input id="f-ini-t" type="time" style="flex:1;min-width:0"></div>
     <label>Finalizado (opcional)</label><div class="row"><input id="f-fin-d" type="date" style="flex:1;min-width:0"><input id="f-fin-t" type="time" style="flex:1;min-width:0"></div>
@@ -132,6 +134,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <label>Franquicia</label><select id="fl-f"></select>
 <label>Dónde lo viste</label><select id="fl-p"></select>
 <label>Con quién</label><select id="fl-w"></select>
+<label>Género</label><select id="fl-n"></select>
 <label>Nota mínima</label><select id="fl-m"><option value="">Cualquiera</option><option value="10">10</option><option value="9">9 o más</option><option value="8">8 o más</option><option value="7">7 o más</option><option value="6">6 o más</option><option value="5">5 o más</option></select>
 <div class="btns"><button class="btn" id="fl-c">Limpiar</button><button class="btn pri" id="fl-ok">Listo</button></div></div></div>
 <div class="sheet-bg" id="bg4"><div class="sheet"><h2>Fechas de fin automáticas</h2><p class="sub">Para los animes completados sin fecha de fin, se usa el día en que los editaste por última vez, que casi siempre es cuando los terminaste. Elige desde qué día quieres que cuente.</p><label>Desde el día</label><input id="fx-d" type="date"><div class="meta" id="fx-m" style="margin-top:8px"></div><div class="btns"><button class="btn" id="fx-c">Cerrar</button><button class="btn" id="fx-p">Ver cuántos</button><button class="btn pri" id="fx-a">Aplicar</button></div></div></div>
@@ -247,8 +250,8 @@ function renderLogros(){
       return '<div class="box"><h3>📅 '+y+'</h3><div><b>'+o.n+' animes</b><span>'+fH(o.h)+'</span></div><div>Mejor mes<span>'+MN[bm]+' ('+(o.m[bm]||0)+')</span></div><div class="bar"><i style="width:'+Math.round(o.n/mx*100)+'%;background:var(--acc)"></i></div></div>'}).join("");
     if(!ys.length)h='<div class="box"><span>Cuando completes animes con fecha de fin, tu resumen por año saldrá aquí.</span></div>';
     if(nf)h+='<div class="box"><span>'+nf+' animes completados no tienen fecha de fin y no cuentan aquí.</span><button class="btn" id="fx" style="margin-top:10px;width:100%">Calcular fechas automáticamente</button></div>'}
-  else if(LV==="duel")h=duelHtml();else if(LV==="act")h=actHtml();else if(LV==="mio")h=mioHtml();else if(LV==="cur")h=curioHtml();
-  $("logros").innerHTML='<div class="tabs" style="margin:0 0 12px">'+[["rec","Récords"],["med","Medallas"],["yr","Por año"],["duel","Duelos"],["act","Actividad"],["mio","Mi año"],["cur","Curiosidades"]].map(function(x){return '<button class="tab'+(LV===x[0]?' on':'')+'" data-l="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'+h}
+  else if(LV==="duel")h=duelHtml();else if(LV==="act")h=actHtml();else if(LV==="mio")h=mioHtml();else if(LV==="cur")h=curioHtml();else if(LV==="gen")h=genHtml();
+  $("logros").innerHTML='<div class="tabs" style="margin:0 0 12px">'+[["rec","Récords"],["med","Medallas"],["yr","Por año"],["duel","Duelos"],["act","Actividad"],["mio","Mi año"],["cur","Curiosidades"],["gen","Géneros"]].map(function(x){return '<button class="tab'+(LV===x[0]?' on':'')+'" data-l="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'+h}
 var VIEW="anime";
 function cmp(a,b){var d=sp(a)-sp(b);if(d)return d;if(a.s==="pendiente"&&b.s==="pendiente")return qv(a)-qv(b);return cmp0(a,b)}
 function cmp0(a,b){
@@ -286,7 +289,7 @@ function render(){
   $("tabs").innerHTML=["todos"].concat(Object.keys(ST)).map(function(k){
     return '<button class="tab'+(filter===k?' on':'')+'" data-k="'+k+'">'+(k==="todos"?"Todos":ST[k][0])+' '+cnt[k]+'</button>'}).join("");
   QP={};dv.filter(function(a){return a.s==="pendiente"}).sort(function(x,y){return qv(x)-qv(y)}).forEach(function(a,i){QP[a.id]=i+1});
-  var items=dv.filter(function(a){return (filter==="todos"||a.s===filter)&&(a.t+" "+(a.rs||[]).map(rsLab).join(" ")).toLowerCase().indexOf(q)>-1&&fltOk(a)})
+  var items=dv.filter(function(a){return (filter==="todos"||a.s===filter)&&(a.t+" "+(a.rs||[]).map(rsLab).join(" ")+" "+(a.gn||[]).join(" ")).toLowerCase().indexOf(q)>-1&&fltOk(a)})
     .sort(cmp);
   if(!items.length){$("list").innerHTML='<div class="empty">'+(dv.length?'Nada coincide con tu búsqueda.':'Aún no hay '+(VIEW==="peli"?"películas":"animes")+'. Toca "Agregar" para empezar tu lista.')+'</div>';return}
   $("list").innerHTML=items.map(function(a){
@@ -300,7 +303,7 @@ function render(){
 function openSheet(id){
   editId=id;var a=data.find(function(x){return x.id===id})||{t:"",s:"viendo",w:"",n:"",r:"",o:"",rw:0,m:24,g:""};
   $("st").textContent=id?"Editar anime":"Agregar anime";
-  $("f-t").value=a.t;$("f-s").value=a.s;$("f-w").value=a.w;$("f-n").value=a.n;$("f-r").value=a.r;$("f-o").value=a.o;$("f-v").value=a.rw||0;$("f-m").value=a.m||24;$("f-g").value=a.g||"";$("f-ini-d").value=(a.ini||"").slice(0,10);$("f-ini-t").value=(a.ini||"").slice(11,16);$("f-fin-d").value=(a.fin||"").slice(0,10);$("f-fin-t").value=(a.fin||"").slice(11,16);$("f-k").value=id?(a.k||"anime"):(VIEW==="peli"?"pelicula":"anime");tipoUI();$("f-dia").value=a.dia||"";estUI();RSsel=(a.rs||[]).slice();rsUI();$("f-fr").value=a.fr||"";VS=(a.vs||[]).map(function(x){return {w:x.w||"",p:x.p||"",d:x.d||""}});vsUI();dlUI();
+  $("f-t").value=a.t;$("f-s").value=a.s;$("f-w").value=a.w;$("f-n").value=a.n;$("f-r").value=a.r;$("f-o").value=a.o;$("f-v").value=a.rw||0;$("f-m").value=a.m||24;$("f-g").value=a.g||"";$("f-ini-d").value=(a.ini||"").slice(0,10);$("f-ini-t").value=(a.ini||"").slice(11,16);$("f-fin-d").value=(a.fin||"").slice(0,10);$("f-fin-t").value=(a.fin||"").slice(11,16);$("f-k").value=id?(a.k||"anime"):(VIEW==="peli"?"pelicula":"anime");tipoUI();$("f-dia").value=a.dia||"";estUI();RSsel=(a.rs||[]).slice();rsUI();GNsel=(a.gn||[]).slice();gnUI();$("f-fr").value=a.fr||"";VS=(a.vs||[]).map(function(x){return {w:x.w||"",p:x.p||"",d:x.d||""}});vsUI();dlUI();
   $("del").removeAttribute("data-s");$("del").textContent="Eliminar";$("del").style.display=id?"block":"none";$("cardb").style.display=id?"block":"none";layerOpen($("bg"));
   if(!id)setTimeout(function(){$("f-t").focus()},50);
 }
@@ -310,7 +313,7 @@ function tipoUI(){var p=$("f-k").value==="pelicula";
   $("f-m").previousSibling.textContent=p?"Duración (min)":"Minutos por episodio";
   if(p&&(!$("f-m").value||+$("f-m").value===24))$("f-m").value=100;
   if(!p&&+$("f-m").value===100)$("f-m").value=24}
-var VS=[],QP={},SK=0,FL={g:"",r:"",f:"",p:"",w:"",m:""};
+var VS=[],QP={},SK=0,FL={g:"",r:"",f:"",p:"",w:"",m:"",n:""};
 function pushH(){try{history.pushState({h:1},"")}catch(e){}}
 function popH(){SK++;try{history.back()}catch(e){SK--}}
 function layerOpen(el){if(!el.classList.contains("open")){el.classList.add("open");pushH()}}
@@ -324,28 +327,29 @@ function flCount(){var c=0;for(var k in FL)if(FL[k])c++;return c}
 function fltOk(a){
   if(FL.g){if(FL.g==="_"){if(a.g)return false}else if(a.g!==FL.g)return false}
   if(FL.r&&(a.rs||[]).indexOf(FL.r)<0)return false;
+  if(FL.n&&!(a.gn||[]).some(function(x){return x.toLowerCase()===FL.n}))return false;
   if(FL.f&&(a.fr||"").trim().toLowerCase()!==FL.f)return false;
   if(FL.p&&!(a.vs||[]).some(function(v){return (v.p||"").trim().toLowerCase()===FL.p}))return false;
   if(FL.w&&!(a.vs||[]).some(function(v){return (v.w||"").trim().toLowerCase()===FL.w}))return false;
   if(FL.m&&!(a.r>=+FL.m))return false;return true}
-function openFl(){var F={},P={},W={};
-  data.forEach(function(a){var f=(a.fr||"").trim();if(f&&!F[f.toLowerCase()])F[f.toLowerCase()]=f;
+function openFl(){var F={},P={},W={},N={};
+  data.forEach(function(a){var f=(a.fr||"").trim();if(f&&!F[f.toLowerCase()])F[f.toLowerCase()]=f;(a.gn||[]).forEach(function(g){if(!N[g.toLowerCase()])N[g.toLowerCase()]=g});
     (a.vs||[]).forEach(function(v){var p=(v.p||"").trim(),w=(v.w||"").trim();if(p&&!P[p.toLowerCase()])P[p.toLowerCase()]=p;if(w&&!W[w.toLowerCase()])W[w.toLowerCase()]=w})});
   var op=function(m){return '<option value="">Cualquiera</option>'+Object.keys(m).sort().map(function(k){return '<option value="'+k.replace(/"/g,"&quot;")+'">'+esc(m[k])+'</option>'}).join("")};
   $("fl-g").innerHTML='<option value="">Cualquiera</option><option value="_">Sin etiqueta</option>'+Object.keys(TG).map(function(k){return '<option value="'+k+'">'+TG[k][0]+'</option>'}).join("");
   $("fl-r").innerHTML='<option value="">Cualquiera</option>'+RS.map(function(r){return '<option value="'+r[0]+'">'+r[1]+'</option>'}).join("");
-  $("fl-f").innerHTML=op(F);$("fl-p").innerHTML=op(P);$("fl-w").innerHTML=op(W);
-  ["g","r","f","p","w","m"].forEach(function(k){$("fl-"+k).value=FL[k]||""});
+  $("fl-f").innerHTML=op(F);$("fl-n").innerHTML=op(N);$("fl-p").innerHTML=op(P);$("fl-w").innerHTML=op(W);
+  ["g","r","f","p","w","m","n"].forEach(function(k){$("fl-"+k).value=FL[k]||""});
   layerOpen($("bg5"))}
-function flClear(){FL={g:"",r:"",f:"",p:"",w:"",m:""};["g","r","f","p","w","m"].forEach(function(k){$("fl-"+k).value=""});render()}
-function exportCsv(){var H=["Título","Tipo","Estado","Episodios vistos","Episodios totales","Minutos por episodio","Horas (aprox.)","Nota","Etiqueta","Rasgos","Franquicia","Revisiones","Inicio","Fin","Con quién","Dónde","Reseña"];
+function flClear(){FL={g:"",r:"",f:"",p:"",w:"",m:"",n:""};["g","r","f","p","w","m","n"].forEach(function(k){$("fl-"+k).value=""});render()}
+function exportCsv(){var H=["Título","Tipo","Estado","Episodios vistos","Episodios totales","Minutos por episodio","Horas (aprox.)","Nota","Etiqueta","Rasgos","Franquicia","Géneros","Revisiones","Inicio","Fin","Con quién","Dónde","Reseña"];
   var q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'};
-  var rows=data.slice().sort(function(a,b){return a.t.localeCompare(b.t,"es")}).map(function(a){return [a.t,a.k==="pelicula"?"Película":"Anime",ST[a.s]?ST[a.s][0]:a.s,a.w||0,a.n||0,a.m||24,hrs(a).toFixed(1),a.r||"",TG[a.g]?TG[a.g][0]:"",(a.rs||[]).map(rsLab).join("; "),a.fr||"",a.rw||0,a.ini||"",a.fin||"",uniq((a.vs||[]).map(function(v){return v.w})).join("; "),uniq((a.vs||[]).map(function(v){return v.p})).join("; "),a.o||""].map(q).join(",")});
+  var rows=data.slice().sort(function(a,b){return a.t.localeCompare(b.t,"es")}).map(function(a){return [a.t,a.k==="pelicula"?"Película":"Anime",ST[a.s]?ST[a.s][0]:a.s,a.w||0,a.n||0,a.m||24,hrs(a).toFixed(1),a.r||"",TG[a.g]?TG[a.g][0]:"",(a.rs||[]).map(rsLab).join("; "),a.fr||"",(a.gn||[]).join("; "),a.rw||0,a.ini||"",a.fin||"",uniq((a.vs||[]).map(function(v){return v.w})).join("; "),uniq((a.vs||[]).map(function(v){return v.p})).join("; "),a.o||""].map(q).join(",")});
   var b=new Blob(["\ufeff"+[H.map(q).join(",")].concat(rows).join("\r\n")],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),l=document.createElement("a");
   l.href=u;l.download="mis-animes.csv";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 function uniq(l){var m={},r=[];l.forEach(function(x){x=(x||"").trim();if(x&&!m[x.toLowerCase()]){m[x.toLowerCase()]=1;r.push(x)}});return r}
 function vsLine(a){var W=uniq((a.vs||[]).map(function(x){return x.w})),P=uniq((a.vs||[]).map(function(x){return x.p})),o=[];
-  if(a.fr)o.push("📚 "+esc(a.fr));if(W.length)o.push("👥 "+W.map(esc).join(", "));if(P.length)o.push("📺 "+P.map(esc).join(", "));
+  if(a.fr)o.push("📚 "+esc(a.fr));if(a.gn&&a.gn.length)o.push("🎭 "+a.gn.map(function(g){return esc(g)}).join(", "));if(W.length)o.push("👥 "+W.map(esc).join(", "));if(P.length)o.push("📺 "+P.map(esc).join(", "));
   return o.map(function(x){return '<span>'+x+'</span>'}).join("")}
 function vsUI(){$("vs-list").innerHTML=VS.map(function(x,i){return '<div class="meta" style="margin:4px 0;justify-content:space-between"><span>'+(i+1)+'. '+[x.w&&"👥 "+esc(x.w),x.p&&"📺 "+esc(x.p),x.d&&fmtD(x.d)].filter(Boolean).join(" · ")+'</span><button type="button" class="plus" data-vsd="'+i+'" style="margin-left:0">✕</button></div>'}).join("")}
 function dlUI(){var W={"Solo":1},P={},F={};
@@ -417,6 +421,21 @@ function shareCard(id){var a=bid(id);if(!a)return;var c=document.createElement("
   x.fillStyle="#a49dc4";x.font="30px sans-serif";if(f.length)lines(x,f.join("   "),780).slice(0,2).forEach(function(l,i){x.fillText(l,60,1070+i*40)});
   x.fillStyle=col;x.font="bold 34px sans-serif";x.fillText("Mis Animes 🌸",60,1160);
   saveCanvas(c,"resena-"+a.t.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,30)+".png",a.t)}
+var GN=["Acción","Aventura","Comedia","Drama","Fantasía","Ciencia ficción","Isekai","Shonen","Seinen","Shojo","Josei","Romance","Slice of life","Terror","Misterio","Suspenso","Psicológico","Deportes","Mecha","Música","Sobrenatural","Histórico","Artes marciales","Escolar","Superpoderes","Magia","Post-apocalíptico","Militar","Gore","Ecchi"],GNsel=[];
+function gnList(){var m={};GN.forEach(function(g){m[g.toLowerCase()]=g});
+  data.forEach(function(a){(a.gn||[]).forEach(function(g){if(!m[g.toLowerCase()])m[g.toLowerCase()]=g})});
+  GNsel.forEach(function(g){if(!m[g.toLowerCase()])m[g.toLowerCase()]=g});
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.localeCompare(b,"es")})}
+function gnUI(){$("gn-w").innerHTML=gnList().map(function(g){var on=GNsel.some(function(x){return x.toLowerCase()===g.toLowerCase()});
+  return '<button type="button" class="tab'+(on?' on':'')+'" data-gn="'+esc(g).replace(/"/g,"&quot;")+'">'+esc(g)+'</button>'}).join("")}
+function addGn(x){x=x.charAt(0).toUpperCase()+x.slice(1);if(!GNsel.some(function(g){return g.toLowerCase()===x.toLowerCase()}))GNsel.push(x)}
+function genHtml(){var G={};
+  data.forEach(function(a){(a.gn||[]).forEach(function(g){var k=g.toLowerCase(),o=G[k]=G[k]||{n:g,c:0,s:0,rc:0,h:0};o.c++;o.h+=hrs(a);if(a.r>0){o.s+=a.r;o.rc++}})});
+  var l=Object.keys(G).map(function(k){return G[k]}).sort(function(a,b){return b.c-a.c});
+  if(!l.length)return '<div class="box"><span>Aún no hay géneros. Abre un anime y marca sus géneros en el editor.</span></div>';
+  var mx=l[0].c,best=l.filter(function(o){return o.rc>=3}).sort(function(a,b){return b.s/b.rc-a.s/a.rc})[0];
+  return '<div class="box"><h3>🎭 Tus géneros</h3><div><b>Más visto</b><span>'+esc(l[0].n)+' ('+l[0].c+')</span></div>'+(best?'<div><b>Mejor nota media (mín. 3)</b><span>'+esc(best.n)+' · ★ '+(best.s/best.rc).toFixed(1)+'</span></div>':'')+'</div>'
+   +'<div class="box">'+l.slice(0,20).map(function(o){return '<div><b>'+esc(o.n)+'</b><span>'+o.c+' · '+(o.rc?'★ '+(o.s/o.rc).toFixed(1):'sin nota')+' · '+fH(o.h)+'</span></div><div class="bar"><i style="width:'+Math.round(o.c/mx*100)+'%;background:var(--acc)"></i></div>'}).join("")+'</div>'}
 var RS=[["joya","💎 Joya oculta"],["emotivo","😭 Emotivo"],["adictivo","🔥 Adictivo"],["anim","🎨 Animación brutal"],["profundo","🧠 Profundo"],["reir","😂 Para reír"],["lento","📈 Arranca lento y mejora"],
  ["musica","🎵 Banda sonora increíble"],["peleas","🥊 Peleas épicas"],["romance","💕 Buen romance"],["pjs","👑 Personajes memorables"],["trama","🧩 Trama bien armada"],["giros","🤯 Giros de trama"],["villano","🎭 Villano memorable"],["protag","😎 Protagonista genial"],["mundo","🌍 Mundo genial"],["relax","🌸 Relajante"],["rewatch","🔁 Para volver a ver"],["final","🏆 Gran final"],
  ["cayo","📉 Empezó bien y cayó",1],["relleno","😴 Mucho relleno",1],["aburrido","🥱 Aburrido por partes",1],["protagmalo","😡 Protagonista insoportable",1],["finalmalo","🤨 Final decepcionante",1],["confuso","🌀 Trama confusa",1],["potencial","💔 Desperdició potencial",1],["repetitivo","♻️ Muy repetitivo",1],["animpobre","😬 Animación floja",1],["planos","🧊 Personajes planos",1],["predecible","🔮 Predecible",1],["fanservice","🧂 Fanservice excesivo",1],["inconcluso","🚧 Sin final / inconcluso",1]],RSsel=[];
@@ -461,7 +480,8 @@ $("sv").onclick=function(){
   if(s==="completado"&&n&&w<n)w=n;
   var k=$("f-k").value;if(k==="pelicula"){n=1;w=s==="completado"?1:0}
   if($("vs-w").value.trim()||$("vs-p").value.trim()){VS.push({w:$("vs-w").value.trim(),p:$("vs-p").value.trim(),d:$("vs-d").value});$("vs-w").value="";$("vs-p").value="";$("vs-d").value=""}
-  var rec={t:t,s:s,w:w,n:n,r:r,o:$("f-o").value.trim(),g:$("f-g").value,k:k,rw:Math.floor(num($("f-v").value)),m:num($("f-m").value)||(k==="pelicula"?100:24),ini:dt("f-ini"),fin:dt("f-fin"),dia:(s==="emision"?$("f-dia").value:""),rs:RSsel.slice(),fr:$("f-fr").value.trim(),vs:VS.slice(),u:Date.now()};
+  var gx=$("gn-x").value.trim();if(gx){addGn(gx);$("gn-x").value=""}
+  var rec={t:t,s:s,w:w,n:n,r:r,o:$("f-o").value.trim(),g:$("f-g").value,k:k,rw:Math.floor(num($("f-v").value)),m:num($("f-m").value)||(k==="pelicula"?100:24),ini:dt("f-ini"),fin:dt("f-fin"),dia:(s==="emision"?$("f-dia").value:""),rs:RSsel.slice(),gn:GNsel.slice(),fr:$("f-fr").value.trim(),vs:VS.slice(),u:Date.now()};
   var old=editId?data.find(function(x){return x.id===editId}):null;
   if(old){rec.h=old.h;rec.elo=old.elo;rec.dl=old.dl;rec.q=old.q}
   rec.ult=(old&&old.ult&&old.dia==rec.dia)?old.ult:(rec.dia!==""?dOf(Date.now()):"");
@@ -529,10 +549,12 @@ $("f-k").onchange=tipoUI;
 $("f-s").onchange=estUI;
 $("hoy").onclick=function(e){var id=e.target.getAttribute("data-plus");if(id)plusEp(id)};
 $("flbar").onclick=function(e){if(e.target.id==="flb")openFl();else if(e.target.id==="flx")flClear()};
-["g","r","f","p","w","m"].forEach(function(k){$("fl-"+k).onchange=function(){FL[k]=this.value;render()}});
+["g","r","f","p","w","m","n"].forEach(function(k){$("fl-"+k).onchange=function(){FL[k]=this.value;render()}});
 $("fl-c").onclick=flClear;$("fl-ok").onclick=function(){layerClose($("bg5"))};
 $("bg5").onclick=function(e){if(e.target===$("bg5"))layerClose($("bg5"))};
 $("csv").onclick=exportCsv;
+$("gn-w").onclick=function(e){var k=e.target.getAttribute("data-gn");if(k===null)return;var i=GNsel.findIndex(function(g){return g.toLowerCase()===k.toLowerCase()});if(i>-1)GNsel.splice(i,1);else GNsel.push(k);gnUI()};
+$("gn-add").onclick=function(){var x=$("gn-x").value.trim();if(x){addGn(x);$("gn-x").value="";gnUI()}};
 $("vs-add").onclick=function(){var w=$("vs-w").value.trim(),p=$("vs-p").value.trim();if(!w&&!p)return;VS.push({w:w,p:p,d:$("vs-d").value});$("vs-w").value="";$("vs-p").value="";$("vs-d").value="";vsUI()};
 $("vs-list").onclick=function(e){var i=e.target.getAttribute("data-vsd");if(i!==null){VS.splice(+i,1);vsUI()}};
 $("cardb").onclick=function(){if(editId)shareCard(editId)};
