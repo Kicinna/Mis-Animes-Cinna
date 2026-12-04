@@ -53,10 +53,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .item.hs{position:relative;z-index:2;margin-bottom:0;box-shadow:0 6px 10px -5px rgba(0,0,0,.5)}
 .sbw{position:relative;z-index:1;margin:-14px 14px 10px}
 .sb:first-child{padding-top:26px}
-.sb{background:color-mix(in srgb,var(--sc) 9%,var(--card));border:1px solid var(--line);border-top:0;border-left:5px solid var(--sc);padding:10px 12px;cursor:pointer}
+.sb{background:color-mix(in srgb,var(--c,var(--sc)) 9%,var(--card));border:1px solid var(--line);border-top:0;border-left:5px solid var(--c,var(--sc));padding:10px 12px;cursor:pointer}
 .sb+.sb{border-top:1px dashed var(--line)}
 .sb:last-child{border-radius:0 0 14px 14px}
-.sb .meta{margin-top:2px}
+.sb .meta{margin-top:2px;align-items:center}
 .chip{padding:1px 10px;border-radius:999px;font-weight:900;font-size:13px}
 .item.tg{background:color-mix(in srgb,var(--c) 10%,var(--card))}
 .bar{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
@@ -519,7 +519,7 @@ function cardHtml(a){
     +dsc(R)+ras+vl+dts(R)+'<div class="bar"><i style="width:'+pc(R)+'%"></i></div>'+start+'</div>';
   if(!S.length)return main;
   return main+'<div class="sbw">'+S.map(function(t,i){
-    return '<div class="sb" data-ssi="'+i+'" data-sa="'+R.id+'" style="--sc:'+(ST[t.s]?ST[t.s][1]:"var(--mute)")+'"><div class="meta"><b style="color:var(--ink);font-size:16px">'+esc(t.nm||("Temporada "+(i+2)))+'</b><span class="badge">'+(ST[t.s]?ST[t.s][0]:t.s)+'</span>'
+    return '<div class="sb" data-ssi="'+i+'" data-sa="'+R.id+'" style="--sc:'+(ST[t.s]?ST[t.s][1]:"var(--mute)")+(TG[t.g]?';--c:'+TG[t.g][1]:'')+'"><div class="meta"><b style="color:var(--ink);font-size:16px">'+esc(t.nm||("Temporada "+(i+2)))+'</b><span class="badge">'+(ST[t.s]?ST[t.s][0]:t.s)+'</span>'
       +eps(t)+(t.r>0?'<span>★ '+t.r+'</span>':'')+chip(t,true)+emiTxt(t)+acts(t,R.id,t.id)+'</div>'+dsc(t)+dts(t)+'<div class="bar"><i style="width:'+pc(t)+'%"></i></div></div>'}).join("")+'</div>'}
 var DN=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],armId=null;
 function hasDia(a){return a.dia!==""&&a.dia!==undefined&&a.dia!==null}
