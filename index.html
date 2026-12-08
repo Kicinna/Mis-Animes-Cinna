@@ -180,9 +180,11 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <div class="btns"><button class="btn" id="fl-c">Limpiar</button><button class="btn pri" id="fl-ok">Listo</button></div></div></div>
 <div class="sheet-bg" id="bg8"><div class="sheet"><h2 id="ch-t">Capítulos destacados</h2>
 <div id="ch-list"></div>
+<label>Nombre del capítulo (opcional)</label><input id="ch-nm" placeholder="Ej: El día que todo cambió">
 <label>Temporada</label><select id="ch-s"></select>
-<label>Capítulo</label><input id="ch-n" type="number" min="1" inputmode="numeric">
-<label>¿Por qué lo marcas? (puedes elegir varios)</label><div id="ch-ty" class="tabs" style="margin:0 0 4px"></div>
+<div class="row"><div><label>Capítulo</label><input id="ch-n" type="number" min="1" inputmode="numeric"></div><div><label>Calificación (0 a 10)</label><input id="ch-r" type="number" min="0" max="10" step="0.5" inputmode="decimal"></div></div>
+<label>¿Qué impacto tuvo?</label><div id="ch-im" class="tabs" style="margin:0 0 4px"></div>
+<label>Etiquetas (puedes elegir varias)</label><div id="ch-ty" class="tabs" style="margin:0 0 4px"></div>
 <label>Nota</label><textarea id="ch-o" placeholder="Qué te gustó de este capítulo..."></textarea>
 <div class="btns"><button class="btn del" id="ch-del" style="display:none">Quitar</button><button class="btn" id="ch-c">Cerrar</button><button class="btn pri" id="ch-ok">Guardar marca</button></div></div></div>
 <div class="sheet-bg" id="bg4"><div class="sheet"><h2>Fechas de fin automáticas</h2><p class="sub">Para los animes completados sin fecha de fin, se usa el día en que los editaste por última vez, que casi siempre es cuando los terminaste. Elige desde qué día quieres que cuente.</p><label>Desde el día</label><input id="fx-d" type="date"><div class="meta" id="fx-m" style="margin-top:8px"></div><div class="btns"><button class="btn" id="fx-c">Cerrar</button><button class="btn" id="fx-p">Ver cuántos</button><button class="btn pri" id="fx-a">Aplicar</button></div></div></div>
@@ -418,14 +420,18 @@ function openSeasonEd(i){var a=bid(MID),x=a&&(a.ss||[])[i];if(!x)return;SIX=i;
   $("se-i").value=(x.ini||"").slice(0,10);$("se-f").value=(x.fin||"").slice(0,10);seDia();
   $("se-split").textContent=x.gr?"➕ Agregar otra parte de esta temporada":"✂ Dividir esta temporada en partes";$("se-del").textContent="Eliminar temporada";$("se-del").removeAttribute("data-s");layerOpen($("bg7"))}
 var CT=[["fav","⭐ Favorito"],["llore","😭 Me hizo llorar"],["epico","🔥 Épico"],["reir","😂 Divertido"],["giro","🤯 Giro de trama"],["impacto","💔 Impactante"],["musica","🎵 Música"],["anim","🎨 Animación"]],CHA=null,CHE=null,CHT=[],CF="",SNT=null,UND=null;
+var IM=[["rie","😂 No paré de reír"],["con","🥹 Conmovedor"],["rom","💔 Me rompió"],["bru","💥 Brutal"],["acab","⏳ No quería que acabara"],["maes","👑 Obra maestra"]],CHI="";
+function imLab(k){for(var i=0;i<IM.length;i++)if(IM[i][0]===k)return IM[i][1];return k}
+function chImUI(){$("ch-im").innerHTML=IM.map(function(t){return '<button type="button" class="tab'+(CHI===t[0]?' on':'')+'" data-im="'+t[0]+'">'+t[1]+'</button>'}).join("")}
+function chTitle(a,m){return esc(a.t)+' · '+esc(seName(a,m.s))+' · Cap. '+m.n+(m.nm?' “'+esc(m.nm)+'”':'')}
 function ctLab(k){for(var i=0;i<CT.length;i++)if(CT[i][0]===k)return CT[i][1];return k}
-function ctEm(m){var e=(m.t||[]).map(function(k){return ctLab(k).split(" ")[0]}).join("");return e||"⭐"}
+function ctEm(m){var e=(m.im?imLab(m.im).split(" ")[0]:"")+(m.t||[]).map(function(k){return ctLab(k).split(" ")[0]}).join("");return e||"⭐"}
 function seName(a,sid){if(!sid)return "Temporada 1";var x=(a.ss||[]).find(function(z){return z.id===sid});return x?(x.nm||"Temporada"):"Temporada"}
 function chTyUI(){$("ch-ty").innerHTML=CT.map(function(t){return '<button type="button" class="tab'+(CHT.indexOf(t[0])>-1?' on':'')+'" data-ct="'+t[0]+'">'+t[1]+'</button>'}).join("")}
 function chListUI(){var a=bid(CHA);if(!a)return;var L=(a.ch||[]).slice().sort(function(x,y){return (x.s||"").localeCompare(y.s||"")||x.n-y.n});
-  $("ch-list").innerHTML=L.length?'<div class="box" style="margin-bottom:10px">'+L.map(function(m){return '<div data-chm="'+m.id+'" style="cursor:pointer"><b>Cap. '+m.n+' · '+esc(seName(a,m.s))+(m.o?' — '+esc(m.o.slice(0,40)):'')+'</b><span>'+ctEm(m)+'</span></div>'}).join("")+'</div>':'<div class="meta" style="margin:6px 0 10px">Aún no hay capítulos marcados.</div>'}
-function chReset(){CHE=null;CHT=[];$("ch-n").value="";$("ch-o").value="";$("ch-del").style.display="none";$("ch-ok").textContent="Guardar marca";chTyUI()}
-function editMark(m){CHE=m.id;CHT=(m.t||[]).slice();$("ch-s").value=m.s||"";$("ch-n").value=m.n;$("ch-o").value=m.o||"";$("ch-del").style.display="block";$("ch-ok").textContent="Guardar cambios";chTyUI()}
+  $("ch-list").innerHTML=L.length?'<div class="box" style="margin-bottom:10px">'+L.map(function(m){return '<div data-chm="'+m.id+'" style="cursor:pointer"><b>Cap. '+m.n+(m.nm?' “'+esc(m.nm)+'”':'')+' · '+esc(seName(a,m.s))+(m.o&&!m.nm?' — '+esc(m.o.slice(0,30)):'')+'</b><span>'+(m.r>0?'★ '+m.r+' · ':'')+ctEm(m)+'</span></div>'}).join("")+'</div>':'<div class="meta" style="margin:6px 0 10px">Aún no hay capítulos marcados.</div>'}
+function chReset(){CHE=null;CHT=[];CHI="";$("ch-nm").value="";$("ch-n").value="";$("ch-r").value="";$("ch-o").value="";$("ch-del").style.display="none";$("ch-ok").textContent="Guardar marca";chTyUI();chImUI()}
+function editMark(m){CHE=m.id;CHT=(m.t||[]).slice();CHI=m.im||"";$("ch-nm").value=m.nm||"";$("ch-s").value=m.s||"";$("ch-n").value=m.n;$("ch-r").value=m.r||"";$("ch-o").value=m.o||"";$("ch-del").style.display="block";$("ch-ok").textContent="Guardar cambios";chTyUI();chImUI()}
 function openMarks(aid,sid,n,mid){var a=bid(aid);if(!a)return;CHA=aid;
   $("ch-t").textContent="Capítulos destacados · "+a.t;
   $("ch-s").innerHTML='<option value="">Temporada 1</option>'+(a.ss||[]).map(function(x,i){return '<option value="'+x.id+'">'+esc(x.nm||("Temporada "+(i+2)))+'</option>'}).join("");
@@ -435,7 +441,7 @@ function openMarks(aid,sid,n,mid){var a=bid(aid);if(!a)return;CHA=aid;
 function saveMark(){var a=bid(CHA);if(!a)return;var n=Math.floor(num($("ch-n").value));if(n<1){$("ch-n").focus();return}
   a.ch=a.ch||[];var m=CHE?a.ch.find(function(z){return z.id===CHE}):null;
   if(!m){m={id:uid(),d:Date.now()};a.ch.push(m)}
-  m.s=$("ch-s").value;m.n=n;m.t=CHT.slice();m.o=$("ch-o").value.trim();
+  m.s=$("ch-s").value;m.n=n;m.nm=$("ch-nm").value.trim();m.r=Math.min(10,num($("ch-r").value));m.im=CHI;m.t=CHT.slice();m.o=$("ch-o").value.trim();
   save();render();chReset();chListUI();accUI();if(VIEW==="logros")renderLogros()}
 function delMark(){var a=bid(CHA);if(!a||!CHE)return;a.ch=(a.ch||[]).filter(function(z){return z.id!==CHE});if(!a.ch.length)delete a.ch;
   save();render();chReset();chListUI();accUI();if(VIEW==="logros")renderLogros()}
@@ -454,12 +460,17 @@ function accUI(){
   var a=editId&&bid(editId),nc=a?(a.ch||[]).length:0;$("sm-c").textContent=nc?nc+(nc===1?" marcado":" marcados"):"ninguno"}
 function chapHtml(){var all=[];rawData().forEach(function(a){(a.ch||[]).forEach(function(m){all.push({a:a,m:m})})});
   if(!all.length)return '<div class="box"><span>Aún no marcas capítulos. Cuando sumes uno con +1 ep o Visto, toca ⭐ Marcar en el aviso, o hazlo desde el editor del anime.</span></div>';
-  var bar='<div class="tabs" style="margin:0 0 10px"><button class="tab'+(CF?'':' on')+'" data-cf="">Todos '+all.length+'</button>'+CT.map(function(t){var c=all.filter(function(o){return (o.m.t||[]).indexOf(t[0])>-1}).length;return '<button class="tab'+(CF===t[0]?' on':'')+'" data-cf="'+t[0]+'">'+t[1]+' '+c+'</button>'}).join("")+'</div>';
-  var l=all.filter(function(o){return !CF||(o.m.t||[]).indexOf(CF)>-1}).sort(function(x,y){return (y.m.d||0)-(x.m.d||0)});
+  var rated=all.filter(function(o){return o.m.r>0}).sort(function(x,y){return y.m.r-x.m.r||(y.m.d||0)-(x.m.d||0)});
+  var avg=rated.length?Math.round(rated.reduce(function(t,o){return t+o.m.r},0)/rated.length*10)/10:0;
+  var top='<div class="box"><h3>🏆 Mejores capítulos</h3>'+(rated.length?'<div><b>Nota media de tus capítulos</b><span>★ '+avg+' ('+rated.length+')</span></div>'+rated.slice(0,15).map(function(o,i){return '<div data-chm="'+o.a.id+'|'+o.m.id+'" style="cursor:pointer"><b>'+(i+1)+'. '+chTitle(o.a,o.m)+'</b><span>★ '+o.m.r+' '+ctEm(o.m)+'</span></div>'}).join(""):'<span>Califica tus capítulos marcados (0 a 10) para armar tu top.</span>')+'</div>';
+  var has=function(o,k){return (o.m.t||[]).indexOf(k)>-1||o.m.im===k};
+  var chip=function(k,lab){var c=all.filter(function(o){return has(o,k)}).length;return '<button class="tab'+(CF===k?' on':'')+'" data-cf="'+k+'">'+lab+' '+c+'</button>'};
+  var bar='<div class="tabs" style="margin:0 0 10px"><button class="tab'+(CF?'':' on')+'" data-cf="">Todos '+all.length+'</button>'+IM.map(function(t){return chip(t[0],t[1])}).join("")+CT.map(function(t){return chip(t[0],t[1])}).join("")+'</div>';
+  var l=all.filter(function(o){return !CF||has(o,CF)}).sort(function(x,y){return (y.m.d||0)-(x.m.d||0)});
   var cnt={};all.forEach(function(o){cnt[o.a.id]=(cnt[o.a.id]||0)+1});
-  var top=Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]}).slice(0,5).map(function(id){return {t:bid(id).t,c:cnt[id]}});
-  return bar+'<div class="box"><h3>⭐ Capítulos marcados ('+l.length+')</h3>'+(l.length?l.slice(0,40).map(function(o){return '<div data-chm="'+o.a.id+'|'+o.m.id+'" style="cursor:pointer"><b>'+esc(o.a.t)+' · '+esc(seName(o.a,o.m.s))+' · Cap. '+o.m.n+'</b><span>'+ctEm(o.m)+'</span></div>'}).join(""):'<span>Ninguno con ese motivo.</span>')+'</div>'
-   +box("🏅 Animes con más capítulos marcados",top,function(o){return o.c+(o.c===1?" capítulo":" capítulos")},5)}
+  var tp=Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]}).slice(0,5).map(function(id){return {t:bid(id).t,c:cnt[id]}});
+  return top+bar+'<div class="box"><h3>⭐ Capítulos marcados ('+l.length+')</h3>'+(l.length?l.slice(0,40).map(function(o){return '<div data-chm="'+o.a.id+'|'+o.m.id+'" style="cursor:pointer"><b>'+chTitle(o.a,o.m)+'</b><span>'+(o.m.r>0?'★ '+o.m.r+' ':'')+ctEm(o.m)+'</span></div>'}).join(""):'<span>Ninguno con ese motivo.</span>')+'</div>'
+   +box("🏅 Animes con más capítulos marcados",tp,function(o){return o.c+(o.c===1?" capítulo":" capítulos")},5)}
 var VS=[],QP={},SK=0,FL={g:"",r:"",f:"",p:"",w:"",m:"",n:""};
 function pushH(){try{history.pushState({h:1},"")}catch(e){}}
 function popH(){SK++;try{history.back()}catch(e){SK--}}
@@ -491,7 +502,7 @@ function openFl(){var F={},P={},W={},N={};
 function flClear(){FL={g:"",r:"",f:"",p:"",w:"",m:"",n:""};["g","r","f","p","w","m","n"].forEach(function(k){$("fl-"+k).value=""});render()}
 function exportCsv(){var data=VD();var H=["Título","Tipo","Estado","Episodios vistos","Episodios totales","Minutos por episodio","Horas (aprox.)","Nota","Etiqueta","Rasgos","Franquicia","Géneros","Revisiones","Inicio","Fin","Con quién","Dónde","Reseña","Temporadas","Capítulos destacados"];
   var q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'};
-  var rows=data.slice().sort(function(a,b){return a.t.localeCompare(b.t,"es")}).map(function(a){return [a.t,a.k==="pelicula"?"Película":"Anime",ST[a.s]?ST[a.s][0]:a.s,a.w||0,a.n||0,a.m||24,hrs(a).toFixed(1),a.r||"",TG[a.g]?TG[a.g][0]:"",(a.rs||[]).map(rsLab).join("; "),a.fr||"",(a.gn||[]).join("; "),a.rw||0,a.ini||"",a.fin||"",uniq((a.vs||[]).map(function(v){return v.w})).join("; "),uniq((a.vs||[]).map(function(v){return v.p})).join("; "),a.o||"",ssTxt(a),(a.ch||[]).map(function(m){return "Cap "+m.n+(m.t&&m.t.length?" ["+m.t.map(ctLab).join(", ")+"]":"")+(m.o?": "+m.o:"")}).join(" | ")].map(q).join(",")});
+  var rows=data.slice().sort(function(a,b){return a.t.localeCompare(b.t,"es")}).map(function(a){return [a.t,a.k==="pelicula"?"Película":"Anime",ST[a.s]?ST[a.s][0]:a.s,a.w||0,a.n||0,a.m||24,hrs(a).toFixed(1),a.r||"",TG[a.g]?TG[a.g][0]:"",(a.rs||[]).map(rsLab).join("; "),a.fr||"",(a.gn||[]).join("; "),a.rw||0,a.ini||"",a.fin||"",uniq((a.vs||[]).map(function(v){return v.w})).join("; "),uniq((a.vs||[]).map(function(v){return v.p})).join("; "),a.o||"",ssTxt(a),(a.ch||[]).map(function(m){return "Cap "+m.n+(m.nm?" "+m.nm:"")+(m.r>0?" ★"+m.r:"")+(m.im?" {"+imLab(m.im)+"}":"")+(m.t&&m.t.length?" ["+m.t.map(ctLab).join(", ")+"]":"")+(m.o?": "+m.o:"")}).join(" | ")].map(q).join(",")});
   var b=new Blob(["\ufeff"+[H.map(q).join(",")].concat(rows).join("\r\n")],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),l=document.createElement("a");
   l.href=u;l.download="mis-animes.csv";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 function ssTxt(a){return (a.ss||[]).map(function(x,i){return (x.nm||("Temporada "+(i+2)))+": "+(ST[x.s]?ST[x.s][0]:x.s)+" "+(x.w||0)+"/"+(x.n||0)+" eps"+(x.r>0?" ★"+x.r:"")}).join(" | ")}
@@ -762,6 +773,7 @@ $("fl-c").onclick=flClear;$("fl-ok").onclick=function(){layerClose($("bg5"))};
 $("bg5").onclick=function(e){if(e.target===$("bg5"))layerClose($("bg5"))};
 $("csv").onclick=exportCsv;
 $("ch-open").onclick=function(){if(editId)openMarks(editId,"",0)};
+$("ch-im").onclick=function(e){var k=e.target.getAttribute("data-im");if(k===null)return;CHI=CHI===k?"":k;chImUI()};
 $("ch-ty").onclick=function(e){var k=e.target.getAttribute("data-ct");if(!k)return;var i=CHT.indexOf(k);if(i>-1)CHT.splice(i,1);else CHT.push(k);chTyUI()};
 $("ch-list").onclick=function(e){var r=e.target.closest("[data-chm]");if(!r)return;var a=bid(CHA),m=a&&(a.ch||[]).find(function(z){return z.id===r.getAttribute("data-chm")});if(m)editMark(m)};
 $("ch-ok").onclick=saveMark;$("ch-del").onclick=delMark;$("ch-c").onclick=function(){layerClose($("bg8"))};
