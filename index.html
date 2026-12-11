@@ -337,6 +337,7 @@ function rOf(a){var S=a.ss||[],G={},O=[],hm=S.some(function(x){return x.gr==="ma
   return l.length?Math.round(l.reduce(function(t,v){return t+v},0)/l.length*10)/10:(a.r||0)}
 function gOf(a){if(a.g)return a.g;var s=a.ss||[];for(var i=s.length-1;i>=0;i--)if(s[i].g)return s[i].g;return ""}
 function rsAll(a){var m={},o=[];(a.rs||[]).concat.apply(a.rs||[],(a.ss||[]).map(function(x){return x.rs||[]})).forEach(function(k){if(!m[k]){m[k]=1;o.push(k)}});return o}
+function hasSt(a,k){return a.s===k||(a.ss||[]).some(function(x){return x.s===k})}
 function ordKey(a){var k=tsOf(a.fin)||Number(a.id);(a.ss||[]).forEach(function(x){if(x.s==="emision"){var d=x.ad||tsOf(x.ini)||0;if(d>k)k=d}});return k}
 function VD(){return data.map(function(a){var c=Object.assign({},a);c.ok=ordKey(a);c.r=rOf(a);c.g=gOf(a);c.rs=rsAll(a);
   var S=a.ss||[];if(S.length){var f=[a.fin].concat(S.map(function(x){return x.fin})).filter(Boolean).sort();c.fin=f.length?f[f.length-1]:""}
@@ -366,14 +367,15 @@ function render(){var data=VD();
   var q=$("q").value.trim().toLowerCase();
   var cnt={todos:dv.length};
   Object.keys(ST).forEach(function(k){cnt[k]=dv.filter(function(a){return a.s===k}).length});
+  var tcnt={todos:dv.length};Object.keys(ST).forEach(function(k){tcnt[k]=dv.filter(function(a){return hasSt(a,k)}).length});
   var rated=dv.filter(function(a){return a.r>0});
   var avg=rated.length?(rated.reduce(function(t,a){return t+a.r},0)/rated.length).toFixed(1):"-";
   var hrsT=dv.reduce(function(t,a){return t+hrs(a)},0),rwT=dv.reduce(function(t,a){return t+(a.rw||0)},0);
   $("stats").innerHTML='<div class="stat" id="hst" style="cursor:pointer"><b>'+(hrsT>=100?Math.round(hrsT):hrsT.toFixed(1).replace(".0",""))+' h</b><span>Horas vistas ›</span></div><div class="stat"><b>'+cnt.todos+'</b><span>Total</span></div><div class="stat"><b>'+(cnt.completado+cnt.emision+cnt.cont)+'</b><span>Completados</span></div><div class="stat"><b>'+cnt.viendo+'</b><span>Viendo</span></div><div class="stat"><b>'+avg+'</b><span>Nota media</span></div><div class="stat"><b>'+rwT+'</b><span>Revistos</span></div>';
   $("tabs").innerHTML=["todos"].concat(Object.keys(ST)).map(function(k){
-    return '<button class="tab'+(filter===k?' on':'')+'" data-k="'+k+'">'+(k==="todos"?"Todos":ST[k][0])+' '+cnt[k]+'</button>'}).join("");
+    return '<button class="tab'+(filter===k?' on':'')+'" data-k="'+k+'">'+(k==="todos"?"Todos":ST[k][0])+' '+tcnt[k]+'</button>'}).join("");
   QP={};dv.filter(function(a){return a.s==="pendiente"}).sort(function(x,y){return qv(x)-qv(y)}).forEach(function(a,i){QP[a.id]=i+1});
-  var items=dv.filter(function(a){return (filter==="todos"||a.s===filter)&&(a.t+" "+(a.rs||[]).map(rsLab).join(" ")+" "+(a.gn||[]).join(" ")).toLowerCase().indexOf(q)>-1&&fltOk(a)})
+  var items=dv.filter(function(a){return (filter==="todos"||hasSt(a,filter))&&(a.t+" "+(a.rs||[]).map(rsLab).join(" ")+" "+(a.gn||[]).join(" ")).toLowerCase().indexOf(q)>-1&&fltOk(a)})
     .sort(cmp);
   if(!items.length){$("list").innerHTML='<div class="empty">'+(dv.length?'Nada coincide con tu búsqueda.':'Aún no hay '+(VIEW==="peli"?"películas":"animes")+'. Toca "Agregar" para empezar tu lista.')+'</div>';return}
   $("list").innerHTML=items.map(cardHtml).join("");
